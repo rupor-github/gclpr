@@ -1,10 +1,15 @@
-<h1>
-    <img src="docs/clip.svg" style="vertical-align:middle; width:8%" align="absmiddle"/>
-    <span style="vertical-align:middle;">&nbsp;&nbsp;gclpr</span>
-</h1>
-
-### Signed localhost clipboard and browser-open bridge
-[![GitHub Release](https://img.shields.io/github/release/rupor-github/gclpr.svg)](https://github.com/rupor-github/gclpr/releases)
+<table>
+<tr>
+<td width="144" valign="middle"><img src="docs/gclpr.svg" width="144" alt="gclpr"/></td>
+<td valign="middle"><h1>gclpr — Signed localhost clipboard and browser-open bridge</h1></td>
+</tr>
+<tr>
+<td align="center" valign="middle">
+<a href="https://github.com/rupor-github/gclpr/releases"><img src="https://img.shields.io/github/release/rupor-github/gclpr.svg" align="middle" alt="GitHub Release"/></a>
+</td>
+<td valign="middle"><strong>Single self-contained binary · Works across machines over SSH</strong></td>
+</tr>
+</table>
 
 `gclpr` is a small utility that lets one process act as a local clipboard/browser service for another process.
 

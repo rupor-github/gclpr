@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"
+     role="img" aria-labelledby="title desc">
+  <title id="title">gclpr clipboard and browser bridge</title>
+  <desc id="desc">A gold clipboard with a gray clasp sits behind a blue browser window with an open-link arrow.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Gold board and gray clasp echo the Windows tray icon. -->
+    <rect x="13" y="26" width="81" height="104" rx="8" fill="#efc478" stroke="#8b572e" stroke-width="5"/>
+    <rect x="23" y="37" width="61" height="82" rx="3" fill="#fff8e8"/>
+    <path d="M36 23h8a9 9 0 0 1 18 0h8v13H36z"
+          fill="#64748b" stroke="#334155" stroke-width="4"/>
+    <circle cx="53" cy="23" r="3" fill="#e2e8f0"/>
+    <path d="M33 51h39M33 61h29M33 71h10M33 81h10"
+          fill="none" stroke="#a47a4e" stroke-width="3.5"/>
+
+    <!-- Browser window and open-link glyph. -->
+    <rect x="51" y="65" width="81" height="66" rx="8" fill="#eff6ff"/>
+    <path d="M59 65h65a8 8 0 0 1 8 8v9H51v-9a8 8 0 0 1 8-8z" fill="#bfdbfe"/>
+    <g fill="none" stroke="#23558d">
+      <rect x="51" y="65" width="81" height="66" rx="8" stroke-width="5"/>
+      <path d="M52 82h79" stroke-width="4"/>
+      <path d="M87 95H78v24h24v-9M90 108l15-15M94 93h11v11" stroke-width="4"/>
+    </g>
+    <path d="M62 74h1m7 0h1m7 0h1" stroke="#23558d" stroke-width="3"/>
+  </g>
+</svg>
