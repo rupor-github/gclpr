@@ -14,6 +14,7 @@ vars:
   REL_BUILD_DIR: 'release'
 
   REF_VER: '{{regexFind "refs/tags/v[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" (env "GITHUB_REF")}}'
+  VER: '{{if .REF_VER}}{{regexFind "[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" .REF_VER}}{{else}}3.0.0-dev{{end}}'
 
   TARGET_RELEASES: [linux-amd64, linux-arm64, darwin-amd64, darwin-arm64, windows-arm64-.exe, windows-amd64-.exe]
 
@@ -210,11 +211,8 @@ tasks:
     desc: Generates "misc/version.go" file with version info to be used on runtime.
     run: when_changed
     vars:
-      VER: '{{if .REF_VER}}{{regexFind "[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" .REF_VER}}{{else}}0.0.0-dev{{end}}'
-      MAGIC: '{{regexFind "[0-9]+\\.[0-9]+\\.[0-9]" .VER}}'
-      MAJOR: '{{with $arch := split "." .MAGIC}}{{$arch._0}}{{end}}'
-      MINOR: '{{with $arch := split "." .MAGIC}}{{$arch._1}}{{end}}'
-      PATCH: '{{with $arch := split "." .MAGIC}}{{$arch._2}}{{end}}'
+      WIRE_VERSION: '{{if .REF_VER}}{{regexFind "^[0-9]+\\.[0-9]+\\.[0-9]+" .VER}}{{else}}0.0.0{{end}}'
+      WIRE_VERSION_BYTES: '{{join ", " (splitList "." .WIRE_VERSION)}}'
       DIR: '{{.ROOT_DIR}}/misc'
       FILE: '{{.ROOT_DIR}}/misc/version.go'
       GIT_HASH:
@@ -228,12 +226,8 @@ tasks:
         cat << EOF > {{.FILE}}
         package misc
 
-        var magic = []byte{'g', 'c', 'l', 'p', 'r', {{.MAJOR}}, {{.MINOR}}, {{.PATCH}}}
-
-        func Magic() []byte {
-          out := make([]byte, len(magic))
-          copy(out, magic)
-          return out
+        func Magic() [8]byte {
+            return [8]byte{'g', 'c', 'l', 'p', 'r', {{.WIRE_VERSION_BYTES}}}
         }
 
         func Version() string {
@@ -245,7 +239,11 @@ tasks:
         }
         EOF
       - gofmt -w {{.FILE}}
+    status:
+      - grep -Fq "return [8]byte{'g', 'c', 'l', 'p', 'r', {{.WIRE_VERSION_BYTES}}}" '{{.FILE}}'
+      - grep -Fq 'return "{{.VER}}"' '{{.FILE}}'
     sources:
+      - Taskfile.yaml
       - .git/index
     generates:
       - '{{.FILE}}'
@@ -255,7 +253,6 @@ tasks:
     desc: Generates windows manifest.
     run: when_changed
     vars:
-      VER: '{{if .REF_VER}}{{regexFind "[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" .REF_VER}}{{else}}0.0.0-dev{{end}}'
       MAGIC: '{{regexFind "[0-9]+\\.[0-9]+\\.[0-9]" .VER}}'
       MAJOR: '{{with $arch := split "." .MAGIC}}{{$arch._0}}{{end}}'
       MINOR: '{{with $arch := split "." .MAGIC}}{{$arch._1}}{{end}}'
@@ -304,6 +301,7 @@ tasks:
         </assembly>
         EOF
     sources:
+      - Taskfile.yaml
       - .git/index
     generates:
       - '{{.FILE}}'
@@ -313,7 +311,6 @@ tasks:
     desc: Generates rc file for windows gui.
     run: when_changed
     vars:
-      VER: '{{if .REF_VER}}{{regexFind "[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" .REF_VER}}{{else}}0.0.0-dev{{end}}'
       MAGIC: '{{regexFind "[0-9]+\\.[0-9]+\\.[0-9]" .VER}}'
       MAJOR: '{{with $arch := split "." .MAGIC}}{{$arch._0}}{{end}}'
       MINOR: '{{with $arch := split "." .MAGIC}}{{$arch._1}}{{end}}'
@@ -360,6 +357,7 @@ tasks:
         1 RT_MANIFEST "manifest.xml"
         EOF
     sources:
+      - Taskfile.yaml
       - .git/index
     generates:
       - '{{.FILE}}'
@@ -368,7 +366,6 @@ tasks:
     internal: true
     desc: Generates scoop manifest for windows gui.
     vars:
-      VER: '{{if .REF_VER}}{{regexFind "[0-9]+\\.[0-9]+\\.?[0-9]*[-a-zA-Z0-9+]*" .REF_VER}}{{else}}0.0.0-dev{{end}}'
       MAGIC: '{{regexFind "[0-9]+\\.[0-9]+\\.[0-9]" .VER}}'
       MAJOR: '{{with $arch := split "." .MAGIC}}{{$arch._0}}{{end}}'
       MINOR: '{{with $arch := split "." .MAGIC}}{{$arch._1}}{{end}}'

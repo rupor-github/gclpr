@@ -108,7 +108,7 @@ func TestCommandString(t *testing.T) {
 		{cmdCopy, "send text to server clipboard"},
 		{cmdPaste, "output server clipboard locally"},
 		{cmdServer, "start server"},
-		{cmdGenKey, "generate key pair for signing"},
+		{cmdGenKey, "generate or print the ML-DSA-87 public key"},
 	}
 
 	for _, tc := range tests {

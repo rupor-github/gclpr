@@ -26,6 +26,7 @@ The transport is always TCP over `localhost`. If you want to use `gclpr` across 
 - [Why this exists](#why-this-exists)
 - [Installation](#installation)
 - [Quick start](#quick-start)
+- [Upgrading from v2 to v3](#upgrading-from-v2-to-v3)
 - [Remote setup over SSH](#remote-setup-over-ssh)
 - [Commands and options](#commands-and-options)
 - [Alias behavior](#alias-behavior)
@@ -70,10 +71,12 @@ On all supported platforms, you can also download archives from the [releases pa
 gclpr genkey
 ```
 
-2. Copy the generated public key into the server trusted-keys file:
+2. Copy the single public-key line printed by `genkey` into the server trusted-keys file:
 
-- Linux/macOS: `${HOME}/.gclpr/trusted`
-- Windows: `${USERPROFILE}\.gclpr\trusted`
+- Linux/macOS: `${HOME}/.gclpr/trusted.mldsa87`
+- Windows: `${USERPROFILE}\.gclpr\trusted.mldsa87`
+
+Create the directory and file on the server if needed. Add one line per client.
 
 3. Start the server on the machine that owns the clipboard and browser you want to use:
 
@@ -98,6 +101,16 @@ gclpr copy 'hello'
 gclpr paste
 gclpr open 'https://example.com'
 ```
+
+## Upgrading from v2 to v3
+
+v3 uses ML-DSA-87 and requires both a v3 client and a v3 server. You can prepare the new keys while v2 is still running:
+
+1. On each client, run `genkey` with the **v3** executable. It creates a new identity on the first run and prints the same public key on subsequent runs.
+2. On the server, create `trusted.mldsa87` as described in [Quick start](#quick-start) and add each client's new public-key line.
+3. Stop the v2 server and start the v3 server (`gclpr server` or `gclpr-gui.exe`), then switch clients to v3.
+
+For a staged rollout, you can run a v3 CLI server on a different `-port` and direct upgraded clients there. Forward that port separately if you use SSH. The old `key`, `key.pub`, and `trusted` files are left in place for v2 or rollback.
 
 ## Remote setup over SSH
 
@@ -144,7 +157,7 @@ Commands:
   copy 'text'   send text to server clipboard
   paste         output server clipboard locally
   open 'url'    open URL in server's default browser
-  genkey        generate key pair for signing
+  genkey        generate or print the ML-DSA-87 public key
   server        start server
 
 Common options:
@@ -296,14 +309,14 @@ GCLPR_DEBUG=1 BROWSER=xdg-open az login -t <tenant>
 
 `gclpr` authenticates requests but does not encrypt the transport on its own.
 
-- every client request is signed with the client's private key
+- client RPC frames are signed with the client's ML-DSA-87 private key
 - the server verifies the signature against a trusted public key
 - the wire protocol uses the SHA-256 hash of the public key as the request identity header
 - if you need confidentiality across machines, use SSH port forwarding or another secure transport
 
 This means:
 
-- unauthorized clients should not be able to send clipboard or browser-open requests unless they possess a trusted private key
+- the server requires a valid signature from an enrolled key; signatures alone do not prove request freshness
 - traffic is still plaintext unless protected externally
 - `gclpr` is designed around localhost exposure plus external tunneling if needed
 
@@ -314,17 +327,17 @@ Client key material is stored in:
 - Linux/macOS: `${HOME}/.gclpr`
 - Windows: `${USERPROFILE}\.gclpr`
 
-The server reads trusted public keys from the `trusted` file in that directory.
+The client stores its private seed in `key.mldsa87`. Keep that file private. `gclpr genkey` derives and prints the public key from it.
 
-Format of `trusted`:
+The server reads trusted public keys from `trusted.mldsa87` in that directory:
 
-- plain text
-- one hex-encoded public key per line
+- UTF-8 text
+- one base64-encoded ML-DSA-87 public key per line, as printed by `gclpr genkey`
 - lines beginning with `#` are comments
 
 Requests are rejected when:
 
-- the client key is not listed in `trusted`
+- the client key is not listed in `trusted.mldsa87`
 - the request signature does not verify
 - the protocol version is incompatible
 
@@ -426,17 +439,16 @@ In this setup, links still open in the Windows-side browser, and the system clip
 
 ## Compatibility notes
 
-Breaking changes in older releases:
+Protocol and key changes:
 
-- v1.1.0 introduced a protocol signature with version checking and replaced the raw public key on the wire with its SHA-256 hash
-- v2.0.0 introduced a 4-byte frame length prefix
+- v1.1.0 introduced a protocol signature with version checking and replaced the raw public key on the wire with its SHA-256 hash.
+- v2.0.0 introduced a 4-byte frame length prefix.
 - v2.1.0 added explicit localhost tunneling and OAuth handling modes.
 - v2.2.0 changed the internal detached OAuth worker startup handshake to exchange the session id and MAC key over the startup TCP connection instead of command-line flags.
+- v3.0.0 replaced NaCl/Ed25519 with ML-DSA-87 for RPC authentication and introduced new client and server key files.
 
-As a result, versions older than those protocol changes are not wire-compatible with newer versions.
-
-The `v2.2.0` change affects only the internal parent-to-worker startup protocol used by `internal-oauth-worker`; normal client/server RPC and tunnel protocol compatibility is unchanged.
+RPC headers carry the major, minor, and patch version. Only the major version must match. Untagged development builds use `0.0.0` on the wire, so they cannot communicate with tagged v3 releases. See [Upgrading from v2 to v3](#upgrading-from-v2-to-v3).
 
 ## Implementation note
 
-`gclpr` uses public-key cryptography from Go's [NaCl implementation](https://pkg.go.dev/golang.org/x/crypto/nacl).
+`gclpr` uses Go's [`crypto/mldsa`](https://pkg.go.dev/crypto/mldsa) for ML-DSA-87 signatures, as specified in [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final).

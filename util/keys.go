@@ -2,149 +2,110 @@ package util
 
 import (
 	"bytes"
-	"crypto/rand"
+	"crypto/mldsa"
 	"crypto/sha1"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"path/filepath"
-
-	"golang.org/x/crypto/nacl/sign"
 )
 
-// ZeroBytes overwrites a byte slice with zeros.
-func ZeroBytes(b []byte) {
-	clear(b)
+const (
+	privateKeyFile = "key.mldsa87"
+	trustedKeyFile = "trusted.mldsa87"
+)
+
+// TrustedKeys indexes the server's ML-DSA-87 public keys by the SHA-256 hash of their encoding.
+type TrustedKeys map[[sha256.Size]byte]*mldsa.PublicKey
+
+// ReadKey loads the client's ML-DSA-87 key from its private seed.
+func ReadKey(home string) (*mldsa.PrivateKey, error) {
+	fn := filepath.Join(home, ".gclpr", privateKeyFile)
+	if err := checkPermissions(fn, false); err != nil {
+		return nil, fmt.Errorf("cannot use private key: %w", err)
+	}
+	seed, err := os.ReadFile(fn)
+	if err != nil {
+		return nil, fmt.Errorf("cannot read private key: %w", err)
+	}
+	defer clear(seed)
+	key, err := mldsa.NewPrivateKey(mldsa.MLDSA87(), seed)
+	if err != nil {
+		return nil, fmt.Errorf("cannot decode private key %s: %w", fn, err)
+	}
+	return key, nil
 }
 
-// ReadKeys returns previously generated key pair (client).
-func ReadKeys(home string) (*[32]byte, *[64]byte, error) {
-
-	kd := filepath.Join(home, ".gclpr")
-	fi, err := os.Stat(kd)
-	if err == nil && !fi.IsDir() {
-		return nil, nil, fmt.Errorf("%s exists and is not a directory", kd)
-	}
-	if err != nil {
-		return nil, nil, err
-	}
-
-	fn := filepath.Join(kd, "key.pub")
-	err = checkPermissions(fn, true)
-	if err != nil {
-		return nil, nil, fmt.Errorf("public key file permissions are too open: %w", err)
-	}
-	pubkey, err := os.ReadFile(fn)
-	if err != nil {
-		return nil, nil, fmt.Errorf("unable to read public key: %w", err)
-	}
-	if len(pubkey) != 32 {
-		return nil, nil, fmt.Errorf("bad public key size %d", len(pubkey))
-	}
-
-	fn = filepath.Join(kd, "key")
-	err = checkPermissions(fn, false)
-	if err != nil {
-		return nil, nil, fmt.Errorf("private key file permissions are too open: %w", err)
-	}
-	key, err := os.ReadFile(fn)
-	if err != nil {
-		return nil, nil, fmt.Errorf("unable to read private key: %w", err)
-	}
-	if len(key) != 64 {
-		return nil, nil, fmt.Errorf("bad private key size %d", len(key))
-	}
-
-	var pk [32]byte
-	copy(pk[:], pubkey)
-	ZeroBytes(pubkey)
-	var k [64]byte
-	copy(k[:], key)
-	ZeroBytes(key)
-	return &pk, &k, nil
-}
-
-// CreateKeys generates and saves new keypair. If one exists - it will be overwritten (client).
-func CreateKeys(home string) (*[32]byte, *[64]byte, error) {
-
+// CreateKey generates and saves an ML-DSA-87 key without replacing an existing identity.
+func CreateKey(home string) (*mldsa.PrivateKey, error) {
 	kd := filepath.Join(home, ".gclpr")
 	if err := os.MkdirAll(kd, 0700); err != nil {
-		return nil, nil, fmt.Errorf("cannot create keys directory %s: %w", kd, err)
+		return nil, fmt.Errorf("cannot create keys directory %s: %w", kd, err)
+	}
+	key, err := mldsa.GenerateKey(mldsa.MLDSA87())
+	if err != nil {
+		return nil, fmt.Errorf("cannot generate private key: %w", err)
 	}
 
-	pk, k, err := sign.GenerateKey(rand.Reader)
+	fn := filepath.Join(kd, privateKeyFile)
+	file, err := os.OpenFile(fn, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
-		return nil, nil, fmt.Errorf("cannot generate keys: %w", err)
+		return nil, fmt.Errorf("cannot create private key: %w", err)
 	}
-
-	//nolint:gosec
-	err = os.WriteFile(filepath.Join(kd, "key.pub"), pk[:], 0644)
-	if err != nil {
-		return nil, nil, fmt.Errorf("unable to save public key: %w", err)
+	// Check inherited Windows permissions before writing the seed.
+	if err = checkPermissions(fn, false); err == nil {
+		seed := key.Bytes()
+		_, err = file.Write(seed)
+		clear(seed)
 	}
-
-	err = os.WriteFile(filepath.Join(kd, "key"), k[:], 0600)
-	if err != nil {
-		return nil, nil, fmt.Errorf("unable to save private key: %w", err)
+	if err = errors.Join(err, file.Close()); err != nil {
+		return nil, fmt.Errorf("cannot save private key %s: %w", fn, errors.Join(err, os.Remove(fn)))
 	}
-	return pk, k, nil
+	return key, nil
 }
 
-// ReadTrustedKeys reads list of trusted public keys from file (server).
-func ReadTrustedKeys(home string) (map[[32]byte][32]byte, error) {
-
-	kd := filepath.Join(home, ".gclpr")
-	fi, err := os.Stat(kd)
-	if err == nil && !fi.IsDir() {
-		return nil, fmt.Errorf("%s exists and is not a directory", kd)
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	fn := filepath.Join(kd, "trusted")
-	err = checkPermissions(fn, true)
-	if err != nil {
-		return nil, fmt.Errorf("trusted keys file permissions are too open: %w", err)
+// ReadTrustedKeys reads one base64-encoded ML-DSA-87 public key per line.
+func ReadTrustedKeys(home string) (TrustedKeys, error) {
+	fn := filepath.Join(home, ".gclpr", trustedKeyFile)
+	if err := checkPermissions(fn, true); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("enroll clients by adding their gclpr genkey output to %s: %w", fn, err)
+		}
+		return nil, fmt.Errorf("cannot use trusted keys file %s: %w", fn, err)
 	}
 	content, err := os.ReadFile(fn)
 	if err != nil {
-		return nil, fmt.Errorf("unable to read public key: %w", err)
+		return nil, fmt.Errorf("cannot read trusted keys: %w", err)
 	}
 
-	res := make(map[[32]byte][32]byte)
-	for b := range bytes.SplitSeq(bytes.ReplaceAll(content, []byte{'\r'}, []byte{'\n'}), []byte{'\n'}) {
+	keys := make(TrustedKeys)
+	line := 0
+	for b := range bytes.SplitSeq(bytes.TrimPrefix(content, []byte("\ufeff")), []byte{'\n'}) {
+		line++
 		b = bytes.TrimSpace(b)
 		if len(b) == 0 || b[0] == '#' {
 			continue
 		}
-		l := hex.DecodedLen(len(b))
-		if l != 32 {
-			log.Printf("Wrong size for key %s... in trusted keys file. Ignoring\n", string(b[:min(8, l)]))
-			continue
-		}
-		dst := make([]byte, l)
-		n, err := hex.Decode(dst, b)
+		decoded, err := base64.StdEncoding.DecodeString(string(b))
 		if err != nil {
-			log.Printf("Bad key %s... in trusted keys file: %s. Ignoring\n", string(b[:min(8, l)]), err.Error())
+			log.Printf("Ignoring invalid base64 key in %s:%d: %v", fn, line, err)
 			continue
 		}
-		if n != 32 {
-			log.Printf("Wrong size for key %s... in trusted keys file. Ignoring\n", string(b[:min(8, l)]))
+		key, err := mldsa.NewPublicKey(mldsa.MLDSA87(), decoded)
+		if err != nil {
+			log.Printf("Ignoring invalid ML-DSA-87 key in %s:%d: %v", fn, line, err)
 			continue
 		}
-
-		var k [32]byte // public key
-		copy(k[:], dst)
-		hk := sha256.Sum256(dst) // and its hash
-		if _, ok := res[hk]; ok {
-			log.Printf("Duplicate key %s... in trusted keys file. Ignoring\n", string(b[:8]))
-		}
-		res[hk] = k
+		keys[sha256.Sum256(decoded)] = key
 	}
-	return res, nil
+	if len(keys) == 0 {
+		return nil, fmt.Errorf("no ML-DSA-87 public keys in %s; enroll a client using gclpr genkey", fn)
+	}
+	return keys, nil
 }
 
 // ----------------------------------------------------------------------------

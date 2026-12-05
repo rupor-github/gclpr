@@ -99,9 +99,6 @@ func clipStart() error {
 	}
 
 	log.Printf("Starting server with %d trusted public key(s)\n", len(pkeys))
-	if len(pkeys) == 0 {
-		return fmt.Errorf("no keys to serve")
-	}
 
 	clipCtx, clipCancel = context.WithCancel(context.Background())
 	go func() {
@@ -109,7 +106,7 @@ func clipStart() error {
 		if aUnlocked {
 			locked = nil // ignore session messages
 		}
-		if err := server.Serve(clipCtx, aPort, aLE, pkeys, misc.Magic(), locked, aIOTimeout); err != nil {
+		if err := server.Serve(clipCtx, aPort, aLE, pkeys, locked, aIOTimeout); err != nil {
 			log.Printf("gclpr serve() returned error: %s", err.Error())
 		}
 	}()

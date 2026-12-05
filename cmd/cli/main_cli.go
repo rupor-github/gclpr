@@ -2,9 +2,11 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"crypto/mldsa"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/base64"
 	"errors"
 	"flag"
 	"fmt"
@@ -18,8 +20,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-
-	"golang.org/x/crypto/nacl/sign"
 
 	"github.com/rupor-github/gclpr/misc"
 	"github.com/rupor-github/gclpr/server"
@@ -61,7 +61,7 @@ func (c command) String() string {
 	case cmdServer:
 		return "start server"
 	case cmdGenKey:
-		return "generate key pair for signing"
+		return "generate or print the ML-DSA-87 public key"
 	case cmdOAuthWorker:
 		return "run detached oauth tunnel worker"
 	default:
@@ -197,24 +197,29 @@ func parseTunnelTarget(raw string) (*url.URL, error) {
 }
 
 type secConn struct {
-	conn net.Conn
-	br   *bufio.Reader
-	hpk  [32]byte
-	k    *[64]byte
+	conn    net.Conn
+	br      *bufio.Reader
+	payload bytes.Reader
+	keyID   [sha256.Size]byte
+	key     *mldsa.PrivateKey
 }
 
 func (sc *secConn) Read(p []byte) (n int, err error) {
-	data, err := util.ReadFrame(sc.br)
-	if err != nil {
-		return 0, err
+	if sc.payload.Len() == 0 {
+		data, err := util.ReadFrame(sc.br)
+		if err != nil {
+			return 0, err
+		}
+		sc.payload.Reset(data)
 	}
-	copy(p, data)
-	return len(data), nil
+	return sc.payload.Read(p)
 }
 
 func (sc *secConn) Write(p []byte) (n int, err error) {
-	header := append(misc.Magic(), sc.hpk[:]...)
-	out := sign.Sign(header, p, sc.k)
+	out, err := util.SignRPCFrame(p, sc.keyID, sc.key)
+	if err != nil {
+		return 0, err
+	}
 	if err = util.WriteFrame(sc.conn, out); err != nil {
 		return 0, err
 	}
@@ -228,13 +233,13 @@ func (sc *secConn) Close() error {
 // doRPC reads keys, connects to the server, and executes the given RPC operation.
 func doRPC(home string, op func(*rpc.Client) error) error {
 
-	pk, k, err := util.ReadKeys(home)
+	key, err := util.ReadKey(home)
+	if errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("no ML-DSA-87 client key; run gclpr genkey and enroll its public key on the server: %w", err)
+	}
 	if err != nil {
 		return err
 	}
-	defer util.ZeroBytes(k[:])
-
-	hpk := sha256.Sum256(pk[:])
 
 	var conn net.Conn
 	conn, err = net.DialTimeout("tcp", fmt.Sprintf("localhost:%d", aPort), aConnectTimeout)
@@ -242,7 +247,12 @@ func doRPC(home string, op func(*rpc.Client) error) error {
 		return err
 	}
 
-	rc := rpc.NewClient(&secConn{conn: conn, br: bufio.NewReader(conn), hpk: hpk, k: k})
+	rc := rpc.NewClient(&secConn{
+		conn:  conn,
+		br:    bufio.NewReader(conn),
+		keyID: sha256.Sum256(key.PublicKey().Bytes()),
+		key:   key,
+	})
 	defer rc.Close()
 
 	if err = op(rc); err != nil {
@@ -367,25 +377,24 @@ func run() int {
 		})
 		os.Stdout.Write([]byte(server.ConvertLE(resp, aLE)))
 	case cmdGenKey:
-		pk, _, er := util.ReadKeys(home)
-		if er != nil {
-			pk, _, err = util.CreateKeys(home)
-		} else {
-			err = errors.New("usable keys already exist")
+		var key *mldsa.PrivateKey
+		key, err = util.ReadKey(home)
+		if errors.Is(err, os.ErrNotExist) {
+			key, err = util.CreateKey(home)
 		}
-		if pk != nil {
-			fmt.Printf("\nPublic key:\n\t%s\n", hex.EncodeToString(pk[:]))
+		if err == nil {
+			fmt.Println(base64.StdEncoding.EncodeToString(key.PublicKey().Bytes()))
 		}
 	case cmdServer:
-		var pkeys map[[32]byte][32]byte
+		var pkeys util.TrustedKeys
 		pkeys, err = util.ReadTrustedKeys(home)
 		if err == nil {
 			log.Printf("Starting server with %d trusted public key(s)\n", len(pkeys))
-			for k, v := range pkeys {
-				log.Printf("\t%s [%s]\n", hex.EncodeToString(v[:]), hex.EncodeToString(k[:]))
+			for keyID := range pkeys {
+				log.Printf("\t%x\n", keyID)
 			}
 			// we never break this
-			err = server.Serve(context.Background(), aPort, aLE, pkeys, misc.Magic(), nil, aIOTimeout)
+			err = server.Serve(context.Background(), aPort, aLE, pkeys, nil, aIOTimeout)
 		}
 	default:
 		if cmd == cmdOAuthWorker {

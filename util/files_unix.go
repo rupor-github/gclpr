@@ -13,7 +13,10 @@ import (
 func checkPermissions(fname string, readOK bool) error {
 
 	fi, err := os.Stat(fname)
-	if err != nil || !fi.Mode().IsRegular() {
+	if err != nil {
+		return err
+	}
+	if !fi.Mode().IsRegular() {
 		return fmt.Errorf("not a regular file %s", fname)
 	}
 

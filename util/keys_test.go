@@ -1,240 +1,162 @@
 package util
 
 import (
+	"crypto/mldsa"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/base64"
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-func TestCreateAndReadKeys(t *testing.T) {
+func TestCreateAndReadKey(t *testing.T) {
 	home := t.TempDir()
-
-	// CreateKeys should generate a valid key pair
-	pk, k, err := CreateKeys(home)
+	key, err := CreateKey(home)
 	if err != nil {
-		t.Fatalf("CreateKeys: %v", err)
-	}
-	if pk == nil || k == nil {
-		t.Fatal("CreateKeys returned nil keys")
-	}
-
-	// ReadKeys should return the same key pair
-	pk2, k2, err := ReadKeys(home)
-	if err != nil {
-		t.Fatalf("ReadKeys: %v", err)
-	}
-	if *pk != *pk2 {
-		t.Error("public keys do not match")
-	}
-	if *k != *k2 {
-		t.Error("private keys do not match")
-	}
-}
-
-func TestCreateKeysOverwrites(t *testing.T) {
-	home := t.TempDir()
-
-	pk1, _, err := CreateKeys(home)
-	if err != nil {
-		t.Fatalf("first CreateKeys: %v", err)
-	}
-
-	pk2, _, err := CreateKeys(home)
-	if err != nil {
-		t.Fatalf("second CreateKeys: %v", err)
-	}
-
-	if *pk1 == *pk2 {
-		t.Error("expected different keys after overwrite")
-	}
-}
-
-func TestReadKeysNoDirectory(t *testing.T) {
-	home := t.TempDir()
-	// Don't create .gclpr -- ReadKeys should fail
-	_, _, err := ReadKeys(home)
-	if err == nil {
-		t.Fatal("expected error when .gclpr directory does not exist")
-	}
-}
-
-func TestReadKeysNotADirectory(t *testing.T) {
-	home := t.TempDir()
-	// Create .gclpr as a file, not a directory
-	if err := os.WriteFile(filepath.Join(home, ".gclpr"), []byte("not a dir"), 0644); err != nil {
 		t.Fatal(err)
 	}
 
-	_, _, err := ReadKeys(home)
-	if err == nil {
-		t.Fatal("expected error when .gclpr is a file")
+	if _, err := CreateKey(home); !errors.Is(err, os.ErrExist) {
+		t.Fatalf("creating an existing key: got %v, want file exists", err)
+	}
+	reloaded, err := ReadKey(home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reloaded.Equal(key) {
+		t.Fatal("reloaded key differs from the original")
 	}
 }
 
-func TestReadKeysBadSize(t *testing.T) {
-	home := t.TempDir()
-	kd := filepath.Join(home, ".gclpr")
-	if err := os.MkdirAll(kd, 0700); err != nil {
-		t.Fatal(err)
-	}
+func TestReadKey(t *testing.T) {
+	t.Run("missing", func(t *testing.T) {
+		if _, err := ReadKey(t.TempDir()); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("reading a missing key: got %v, want file not found", err)
+		}
+	})
 
-	// Write a public key with wrong size
-	if err := os.WriteFile(filepath.Join(kd, "key.pub"), []byte("short"), 0644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(kd, "key"), make([]byte, 64), 0600); err != nil {
-		t.Fatal(err)
-	}
+	t.Run("invalid directory", func(t *testing.T) {
+		home := t.TempDir()
+		writeKeyTestFile(t, filepath.Join(home, ".gclpr"), "not a directory", 0600)
+		if _, err := ReadKey(home); err == nil {
+			t.Fatal("read a key without a key directory")
+		}
+	})
 
-	_, _, err := ReadKeys(home)
-	if err == nil {
-		t.Fatal("expected error for bad public key size")
-	}
+	t.Run("invalid seed", func(t *testing.T) {
+		home := t.TempDir()
+		kd := makeKeyTestDir(t, home)
+		writeKeyTestFile(t, filepath.Join(kd, privateKeyFile), "short", 0600)
+		if _, err := ReadKey(home); err == nil {
+			t.Fatal("accepted an invalid seed")
+		}
+	})
+
+	t.Run("v2 identity", func(t *testing.T) {
+		home := t.TempDir()
+		kd := makeKeyTestDir(t, home)
+		legacy := map[string]string{"key": strings.Repeat("k", 64), "key.pub": strings.Repeat("p", 32)}
+		for name, content := range legacy {
+			writeKeyTestFile(t, filepath.Join(kd, name), content, 0600)
+		}
+		if _, err := ReadKey(home); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("reading a v2 identity: got %v, want file not found", err)
+		}
+		if _, err := CreateKey(home); err != nil {
+			t.Fatal(err)
+		}
+		for name, want := range legacy {
+			got, err := os.ReadFile(filepath.Join(kd, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != want {
+				t.Errorf("changed v2 file %s", name)
+			}
+		}
+	})
 }
 
 func TestReadTrustedKeys(t *testing.T) {
-	home := t.TempDir()
-
-	// First create a key pair so we have a valid public key
-	pk, _, err := CreateKeys(home)
+	first := generateTestPublicKey(t)
+	second := generateTestPublicKey(t)
+	encode := base64.StdEncoding.EncodeToString
+	legacyKey := strings.Repeat("a", 64)
+	draftKey, err := mldsa.GenerateKey(mldsa.MLDSA44())
 	if err != nil {
-		t.Fatalf("CreateKeys: %v", err)
+		t.Fatal(err)
 	}
 
-	hexKey := hex.EncodeToString(pk[:])
-	trustedContent := "# comment line\n" + hexKey + "\n\n# another comment\n"
+	for _, tc := range []struct {
+		name    string
+		content string
+		want    []*mldsa.PublicKey
+	}{
+		{"multiple keys and comments", "# comment\n" + encode(first.Bytes()) + "\n\n" + encode(second.Bytes()) + "\n",
+			[]*mldsa.PublicKey{first, second}},
+		{"CRLF, BOM and whitespace", "\ufeff  " + encode(first.Bytes()) + "\r\n", []*mldsa.PublicKey{first}},
+		{"invalid and duplicate entries", "not-base64\n" + legacyKey + "\n" + strings.Repeat(encode(first.Bytes())+"\n", 2),
+			[]*mldsa.PublicKey{first}},
+		{"legacy keys only", legacyKey + "\n", nil},
+		{"ML-DSA-44 key only", encode(draftKey.PublicKey().Bytes()) + "\n", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			home := t.TempDir()
+			kd := makeKeyTestDir(t, home)
+			writeKeyTestFile(t, filepath.Join(kd, trustedKeyFile), tc.content, 0644)
+			keys, err := ReadTrustedKeys(home)
+			if len(tc.want) == 0 {
+				if err == nil {
+					t.Fatal("accepted a trust list with no ML-DSA-87 keys")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(keys) != len(tc.want) {
+				t.Fatalf("got %d keys, want %d", len(keys), len(tc.want))
+			}
+			for _, pk := range tc.want {
+				stored := keys[sha256.Sum256(pk.Bytes())]
+				if stored == nil || !stored.Equal(pk) {
+					t.Error("trusted key not found by its fingerprint")
+				}
+			}
+		})
+	}
+}
 
+func TestReadTrustedKeysMissing(t *testing.T) {
+	home := t.TempDir()
+	if _, err := ReadTrustedKeys(home); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("reading a missing trust list: got %v, want file not found", err)
+	}
+}
+
+func makeKeyTestDir(t *testing.T, home string) string {
+	t.Helper()
 	kd := filepath.Join(home, ".gclpr")
-	if err := os.WriteFile(filepath.Join(kd, "trusted"), []byte(trustedContent), 0644); err != nil {
+	if err := os.Mkdir(kd, 0700); err != nil {
 		t.Fatal(err)
 	}
+	return kd
+}
 
-	keys, err := ReadTrustedKeys(home)
+func writeKeyTestFile(t *testing.T, path, content string, mode os.FileMode) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), mode); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func generateTestPublicKey(t *testing.T) *mldsa.PublicKey {
+	t.Helper()
+	key, err := mldsa.GenerateKey(mldsa.MLDSA87())
 	if err != nil {
-		t.Fatalf("ReadTrustedKeys: %v", err)
-	}
-
-	if len(keys) != 1 {
-		t.Fatalf("expected 1 trusted key, got %d", len(keys))
-	}
-
-	// Verify the key is stored by its sha256 hash
-	hk := sha256.Sum256(pk[:])
-	stored, ok := keys[hk]
-	if !ok {
-		t.Fatal("trusted key not found by hash lookup")
-	}
-	if stored != *pk {
-		t.Error("stored key does not match original")
-	}
-}
-
-func TestReadTrustedKeysMultiple(t *testing.T) {
-	home := t.TempDir()
-	kd := filepath.Join(home, ".gclpr")
-	if err := os.MkdirAll(kd, 0700); err != nil {
 		t.Fatal(err)
 	}
-
-	// Generate two distinct 32-byte keys
-	key1 := make([]byte, 32)
-	key2 := make([]byte, 32)
-	for i := range key1 {
-		key1[i] = byte(i)
-	}
-	for i := range key2 {
-		key2[i] = byte(i + 100)
-	}
-
-	content := hex.EncodeToString(key1) + "\n" + hex.EncodeToString(key2) + "\n"
-	if err := os.WriteFile(filepath.Join(kd, "trusted"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	keys, err := ReadTrustedKeys(home)
-	if err != nil {
-		t.Fatalf("ReadTrustedKeys: %v", err)
-	}
-
-	if len(keys) != 2 {
-		t.Fatalf("expected 2 trusted keys, got %d", len(keys))
-	}
-}
-
-func TestReadTrustedKeysSkipsInvalid(t *testing.T) {
-	home := t.TempDir()
-	kd := filepath.Join(home, ".gclpr")
-	if err := os.MkdirAll(kd, 0700); err != nil {
-		t.Fatal(err)
-	}
-
-	validKey := make([]byte, 32)
-	for i := range validKey {
-		validKey[i] = byte(i)
-	}
-
-	content := "not-valid-hex\n" + // bad hex
-		"abcd\n" + // wrong size
-		hex.EncodeToString(validKey) + "\n" // valid
-
-	if err := os.WriteFile(filepath.Join(kd, "trusted"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	keys, err := ReadTrustedKeys(home)
-	if err != nil {
-		t.Fatalf("ReadTrustedKeys: %v", err)
-	}
-
-	if len(keys) != 1 {
-		t.Fatalf("expected 1 valid key (others skipped), got %d", len(keys))
-	}
-}
-
-func TestReadTrustedKeysNoDirectory(t *testing.T) {
-	home := t.TempDir()
-	_, err := ReadTrustedKeys(home)
-	if err == nil {
-		t.Fatal("expected error when .gclpr directory does not exist")
-	}
-}
-
-func TestReadTrustedKeysCRLF(t *testing.T) {
-	home := t.TempDir()
-	kd := filepath.Join(home, ".gclpr")
-	if err := os.MkdirAll(kd, 0700); err != nil {
-		t.Fatal(err)
-	}
-
-	key := make([]byte, 32)
-	for i := range key {
-		key[i] = byte(i + 50)
-	}
-
-	// Use CRLF line endings
-	content := hex.EncodeToString(key) + "\r\n"
-	if err := os.WriteFile(filepath.Join(kd, "trusted"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	keys, err := ReadTrustedKeys(home)
-	if err != nil {
-		t.Fatalf("ReadTrustedKeys: %v", err)
-	}
-
-	if len(keys) != 1 {
-		t.Fatalf("expected 1 key with CRLF endings, got %d", len(keys))
-	}
-}
-
-func TestZeroBytes(t *testing.T) {
-	data := []byte{1, 2, 3, 4, 5}
-	ZeroBytes(data)
-	for i, b := range data {
-		if b != 0 {
-			t.Errorf("byte %d not zeroed: %d", i, b)
-		}
-	}
+	return key.PublicKey()
 }

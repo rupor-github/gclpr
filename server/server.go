@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -13,8 +12,6 @@ import (
 	"net/rpc"
 	"sync/atomic"
 	"time"
-
-	"golang.org/x/crypto/nacl/sign"
 
 	"github.com/rupor-github/gclpr/util"
 )
@@ -28,15 +25,16 @@ const (
 type secConn struct {
 	conn      net.Conn
 	br        *bufio.Reader
-	pkeys     map[[32]byte][32]byte
-	magic     []byte
+	pkeys     util.TrustedKeys
+	payload   bytes.Reader
 	locked    *int32
 	ioTimeout time.Duration
 }
 
 func (sc *secConn) Read(p []byte) (n int, err error) {
-
-	var hpk, pk [32]byte
+	if sc.payload.Len() > 0 {
+		return sc.payload.Read(p)
+	}
 
 	if sc.ioTimeout > 0 {
 		sc.conn.SetReadDeadline(time.Now().Add(sc.ioTimeout))
@@ -52,32 +50,13 @@ func (sc *secConn) Read(p []byte) (n int, err error) {
 		return 0, io.ErrUnexpectedEOF
 	}
 
-	if len(in) <= len(sc.magic)+len(hpk)+sign.Overhead {
-		log.Printf("Message is too short: %d", len(in))
-		return 0, io.ErrUnexpectedEOF
-	}
-
-	// check first 6 bytes of magic - signature and major version number
-	if !bytes.Equal(in[0:6], sc.magic[0:6]) {
-		log.Printf("Bad signature or incompatible versions: server [%x], client [%x]", sc.magic, in[0:len(sc.magic)])
+	payload, err := util.OpenRPCFrame(in, sc.pkeys)
+	if err != nil {
+		log.Printf("RPC authentication failed: %v", err)
 		return 0, rpc.ErrShutdown
 	}
-
-	copy(hpk[:], in[len(sc.magic):len(sc.magic)+len(hpk)])
-
-	var ok bool
-	if pk, ok = sc.pkeys[hpk]; !ok {
-		log.Printf("Call with unauthorized key: %s", hex.EncodeToString(hpk[:]))
-		return 0, rpc.ErrShutdown
-	}
-
-	out, ok := sign.Open([]byte{}, in[len(sc.magic)+len(hpk):], &pk)
-	if !ok {
-		log.Printf("Call fails verification with key: %s", hex.EncodeToString(pk[:]))
-		return 0, rpc.ErrShutdown
-	}
-	copy(p, out)
-	return len(out), nil
+	sc.payload.Reset(payload)
+	return sc.payload.Read(p)
 }
 
 func (sc *secConn) Write(p []byte) (n int, err error) {
@@ -96,7 +75,7 @@ func (sc *secConn) Close() error {
 
 // Serve handles backend rpc calls.
 // It uses rpc.DefaultServer internally, so it can only be called once per process.
-func Serve(ctx context.Context, port int, le string, pkeys map[[32]byte][32]byte, magic []byte, locked *int32, ioTimeout time.Duration) error {
+func Serve(ctx context.Context, port int, le string, pkeys util.TrustedKeys, locked *int32, ioTimeout time.Duration) error {
 	tunnel := NewTunnel()
 
 	if err := rpc.Register(NewURI()); err != nil {
@@ -146,7 +125,6 @@ func Serve(ctx context.Context, port int, le string, pkeys map[[32]byte][32]byte
 				conn:      conn,
 				br:        rpcReader,
 				pkeys:     pkeys,
-				magic:     magic,
 				locked:    locked,
 				ioTimeout: ioTimeout,
 			}

@@ -2,7 +2,8 @@ package server
 
 import (
 	"bufio"
-	"crypto/rand"
+	"bytes"
+	"crypto/mldsa"
 	"crypto/sha256"
 	"fmt"
 	"net"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"golang.org/x/crypto/nacl/sign"
 
 	"github.com/rupor-github/gclpr/util"
 )
@@ -40,25 +39,29 @@ func (e *Echo) Repeat(text string, resp *string) error {
 // clientSecConn mirrors the client-side secConn from cmd/cli/main_cli.go.
 // We duplicate it here to avoid importing main packages.
 type clientSecConn struct {
-	conn net.Conn
-	br   *bufio.Reader
-	hpk  [32]byte
-	k    *[64]byte
+	conn    net.Conn
+	br      *bufio.Reader
+	payload bytes.Reader
+	keyID   [sha256.Size]byte
+	key     *mldsa.PrivateKey
 }
 
 func (sc *clientSecConn) Read(p []byte) (n int, err error) {
-	data, err := util.ReadFrame(sc.br)
-	if err != nil {
-		return 0, err
+	if sc.payload.Len() == 0 {
+		data, err := util.ReadFrame(sc.br)
+		if err != nil {
+			return 0, err
+		}
+		sc.payload.Reset(data)
 	}
-	copy(p, data)
-	return len(data), nil
+	return sc.payload.Read(p)
 }
 
 func (sc *clientSecConn) Write(p []byte) (n int, err error) {
-	magic := []byte{'g', 'c', 'l', 'p', 'r', 0, 0, 0}
-	header := append(magic, sc.hpk[:]...)
-	out := sign.Sign(header, p, sc.k)
+	out, err := util.SignRPCFrame(p, sc.keyID, sc.key)
+	if err != nil {
+		return 0, err
+	}
 	if err = util.WriteFrame(sc.conn, out); err != nil {
 		return 0, err
 	}
@@ -72,7 +75,7 @@ func (sc *clientSecConn) Close() error {
 // startTestServer starts a TCP server with the given trusted keys
 // and returns the listener address. The server handles connections
 // in background goroutines. Call the returned cleanup function when done.
-func startTestServer(t *testing.T, pkeys map[[32]byte][32]byte) (string, func()) {
+func startTestServer(t *testing.T, pkeys util.TrustedKeys) (string, func()) {
 	t.Helper()
 
 	srv := rpc.NewServer()
@@ -84,8 +87,6 @@ func startTestServer(t *testing.T, pkeys map[[32]byte][32]byte) (string, func())
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	magic := []byte{'g', 'c', 'l', 'p', 'r', 0, 0, 0}
 
 	var wg sync.WaitGroup
 	go func() {
@@ -99,7 +100,6 @@ func startTestServer(t *testing.T, pkeys map[[32]byte][32]byte) (string, func())
 					conn:      conn,
 					br:        bufio.NewReader(conn),
 					pkeys:     pkeys,
-					magic:     magic,
 					locked:    nil,
 					ioTimeout: 0, // no timeout in tests
 				}
@@ -117,46 +117,42 @@ func startTestServer(t *testing.T, pkeys map[[32]byte][32]byte) (string, func())
 	return ln.Addr().String(), cleanup
 }
 
-// generateTestKeys creates a NaCl sign key pair and returns
-// the public key, private key, and the trusted key map for the server.
-func generateTestKeys(t *testing.T) (*[32]byte, *[64]byte, map[[32]byte][32]byte) {
+// generateTestKeys creates an ML-DSA-87 identity and enrolls it in the test server's trusted set.
+func generateTestKeys(t *testing.T) (*mldsa.PrivateKey, util.TrustedKeys) {
 	t.Helper()
 
-	pk, sk, err := sign.GenerateKey(rand.Reader)
+	key, err := mldsa.GenerateKey(mldsa.MLDSA87())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	hpk := sha256.Sum256(pk[:])
-	pkeys := map[[32]byte][32]byte{hpk: *pk}
-
-	return pk, sk, pkeys
+	pk := key.PublicKey()
+	return key, util.TrustedKeys{sha256.Sum256(pk.Bytes()): pk}
 }
 
-func dialClient(t *testing.T, addr string, pk *[32]byte, sk *[64]byte) *rpc.Client {
+func dialClient(t *testing.T, addr string, key *mldsa.PrivateKey) *rpc.Client {
 	t.Helper()
 
-	hpk := sha256.Sum256(pk[:])
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	sc := &clientSecConn{
-		conn: conn,
-		br:   bufio.NewReader(conn),
-		hpk:  hpk,
-		k:    sk,
+		conn:  conn,
+		br:    bufio.NewReader(conn),
+		keyID: sha256.Sum256(key.PublicKey().Bytes()),
+		key:   key,
 	}
 	return rpc.NewClient(sc)
 }
 
 func TestRPCRoundTrip(t *testing.T) {
-	pk, sk, pkeys := generateTestKeys(t)
+	key, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
-	client := dialClient(t, addr, pk, sk)
+	client := dialClient(t, addr, key)
 	defer client.Close()
 
 	t.Run("send_no_response", func(t *testing.T) {
@@ -190,11 +186,11 @@ func TestRPCRoundTrip(t *testing.T) {
 }
 
 func TestRPCLargePayload(t *testing.T) {
-	pk, sk, pkeys := generateTestKeys(t)
+	key, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
-	client := dialClient(t, addr, pk, sk)
+	client := dialClient(t, addr, key)
 	defer client.Close()
 
 	// 512 KiB string -- well beyond a single TCP segment
@@ -210,11 +206,11 @@ func TestRPCLargePayload(t *testing.T) {
 }
 
 func TestRPCMultipleCalls(t *testing.T) {
-	pk, sk, pkeys := generateTestKeys(t)
+	key, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
-	client := dialClient(t, addr, pk, sk)
+	client := dialClient(t, addr, key)
 	defer client.Close()
 
 	// Multiple sequential calls on the same connection
@@ -237,14 +233,14 @@ func TestRPCMultipleCalls(t *testing.T) {
 }
 
 func TestRPCMultipleClients(t *testing.T) {
-	pk, sk, pkeys := generateTestKeys(t)
+	key, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
 	var wg sync.WaitGroup
 	for i := range 10 {
 		wg.Go(func() {
-			client := dialClient(t, addr, pk, sk)
+			client := dialClient(t, addr, key)
 			defer client.Close()
 
 			var resp string
@@ -267,14 +263,14 @@ func TestRPCMultipleClients(t *testing.T) {
 }
 
 func TestRPCUntrustedKey(t *testing.T) {
-	_, _, pkeys := generateTestKeys(t)
+	_, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
 	// Generate a different key pair -- not in server's trusted set
-	untrustedPK, untrustedSK, _ := generateTestKeys(t)
+	untrusted, _ := generateTestKeys(t)
 
-	client := dialClient(t, addr, untrustedPK, untrustedSK)
+	client := dialClient(t, addr, untrusted)
 	defer client.Close()
 
 	err := client.Call("Echo.Send", "hello", &struct{}{})
@@ -284,21 +280,22 @@ func TestRPCUntrustedKey(t *testing.T) {
 }
 
 func TestRPCBadMagic(t *testing.T) {
-	pk, sk, pkeys := generateTestKeys(t)
+	key, pkeys := generateTestKeys(t)
 	addr, cleanup := startTestServer(t, pkeys)
 	defer cleanup()
 
-	hpk := sha256.Sum256(pk[:])
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer conn.Close()
 
-	// Write a frame with wrong magic (major version mismatch)
-	badMagic := []byte{'g', 'c', 'l', 'p', 'r', 99, 0, 0}
-	header := append(badMagic, hpk[:]...)
-	out := sign.Sign(header, []byte("test payload"), sk)
+	out, err := util.SignRPCFrame([]byte("test payload"), sha256.Sum256(key.PublicKey().Bytes()), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A v2 marker must be rejected.
+	copy(out, "gclpr\x02")
 	if err := util.WriteFrame(conn, out); err != nil {
 		t.Fatalf("WriteFrame: %v", err)
 	}
