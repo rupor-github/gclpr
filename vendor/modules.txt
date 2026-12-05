@@ -1,24 +1,168 @@
 # cel.dev/expr v0.26.0
 ## explicit; go 1.23.0
 cel.dev/expr
-# charm.land/bubbles/v2 v2.2.1
-## explicit; go 1.25.0
+# charm.land/bubbles/v2 v2.2.2
+## explicit; go 1.26.0
 charm.land/bubbles/v2/cursor
 charm.land/bubbles/v2/internal/runeutil
 charm.land/bubbles/v2/key
 charm.land/bubbles/v2/textinput
-# charm.land/bubbletea/v2 v2.1.1
+# charm.land/bubbletea/v2 v2.2.0
 ## explicit; go 1.26.0
 charm.land/bubbletea/v2
-# charm.land/lipgloss/v2 v2.1.0
-## explicit; go 1.26.7
+# charm.land/lipgloss/v2 v2.1.1
+## explicit; go 1.26.0
 charm.land/lipgloss/v2
+# charm.land/turtle/coreutils v0.2.1
+## explicit; go 1.26.8
+charm.land/turtle/coreutils
+charm.land/turtle/coreutils/internal/backup
+charm.land/turtle/coreutils/internal/basex
+charm.land/turtle/coreutils/internal/bracket
+charm.land/turtle/coreutils/internal/bre
+charm.land/turtle/coreutils/internal/charset
+charm.land/turtle/coreutils/internal/cnum
+charm.land/turtle/coreutils/internal/ctxio
+charm.land/turtle/coreutils/internal/diff
+charm.land/turtle/coreutils/internal/digest
+charm.land/turtle/coreutils/internal/durationparse
+charm.land/turtle/coreutils/internal/ere
+charm.land/turtle/coreutils/internal/filehdr
+charm.land/turtle/coreutils/internal/fileinfo
+charm.land/turtle/coreutils/internal/filemode
+charm.land/turtle/coreutils/internal/fsop
+charm.land/turtle/coreutils/internal/getopt
+charm.land/turtle/coreutils/internal/glob
+charm.land/turtle/coreutils/internal/gnudate
+charm.land/turtle/coreutils/internal/input
+charm.land/turtle/coreutils/internal/numparse
+charm.land/turtle/coreutils/internal/output
+charm.land/turtle/coreutils/internal/patherr
+charm.land/turtle/coreutils/internal/printfmt
+charm.land/turtle/coreutils/internal/rex
+charm.land/turtle/coreutils/internal/sizefmt
+charm.land/turtle/coreutils/internal/sizeparse
+charm.land/turtle/coreutils/internal/stdopts
+charm.land/turtle/coreutils/internal/strftime
+charm.land/turtle/coreutils/internal/tabutil
+charm.land/turtle/coreutils/internal/term
+charm.land/turtle/coreutils/internal/textutil
+charm.land/turtle/coreutils/internal/usernames
+charm.land/turtle/coreutils/internal/uux
+charm.land/turtle/coreutils/internal/verbose
+charm.land/turtle/coreutils/internal/walk
+charm.land/turtle/coreutils/internal/zcore
+charm.land/turtle/coreutils/internal/zipcore
+charm.land/turtle/coreutils/programs/base32
+charm.land/turtle/coreutils/programs/base64
+charm.land/turtle/coreutils/programs/basename
+charm.land/turtle/coreutils/programs/cat
+charm.land/turtle/coreutils/programs/chgrp
+charm.land/turtle/coreutils/programs/chmod
+charm.land/turtle/coreutils/programs/chown
+charm.land/turtle/coreutils/programs/cksum
+charm.land/turtle/coreutils/programs/cmp
+charm.land/turtle/coreutils/programs/comm
+charm.land/turtle/coreutils/programs/compress
+charm.land/turtle/coreutils/programs/cp
+charm.land/turtle/coreutils/programs/csplit
+charm.land/turtle/coreutils/programs/cut
+charm.land/turtle/coreutils/programs/date
+charm.land/turtle/coreutils/programs/dd
+charm.land/turtle/coreutils/programs/diff
+charm.land/turtle/coreutils/programs/dirname
+charm.land/turtle/coreutils/programs/du
+charm.land/turtle/coreutils/programs/echo
+charm.land/turtle/coreutils/programs/env
+charm.land/turtle/coreutils/programs/expand
+charm.land/turtle/coreutils/programs/expr
+charm.land/turtle/coreutils/programs/false
+charm.land/turtle/coreutils/programs/find
+charm.land/turtle/coreutils/programs/fold
+charm.land/turtle/coreutils/programs/grep
+charm.land/turtle/coreutils/programs/gunzip
+charm.land/turtle/coreutils/programs/gzcat
+charm.land/turtle/coreutils/programs/gzip
+charm.land/turtle/coreutils/programs/head
+charm.land/turtle/coreutils/programs/id
+charm.land/turtle/coreutils/programs/install
+charm.land/turtle/coreutils/programs/join
+charm.land/turtle/coreutils/programs/link
+charm.land/turtle/coreutils/programs/ln
+charm.land/turtle/coreutils/programs/logname
+charm.land/turtle/coreutils/programs/ls
+charm.land/turtle/coreutils/programs/md5sum
+charm.land/turtle/coreutils/programs/mkdir
+charm.land/turtle/coreutils/programs/mktemp
+charm.land/turtle/coreutils/programs/mv
+charm.land/turtle/coreutils/programs/nice
+charm.land/turtle/coreutils/programs/nl
+charm.land/turtle/coreutils/programs/nohup
+charm.land/turtle/coreutils/programs/nproc
+charm.land/turtle/coreutils/programs/od
+charm.land/turtle/coreutils/programs/paste
+charm.land/turtle/coreutils/programs/patch
+charm.land/turtle/coreutils/programs/pr
+charm.land/turtle/coreutils/programs/printenv
+charm.land/turtle/coreutils/programs/printf
+charm.land/turtle/coreutils/programs/pwd
+charm.land/turtle/coreutils/programs/readlink
+charm.land/turtle/coreutils/programs/realpath
+charm.land/turtle/coreutils/programs/rm
+charm.land/turtle/coreutils/programs/rmdir
+charm.land/turtle/coreutils/programs/sed
+charm.land/turtle/coreutils/programs/seq
+charm.land/turtle/coreutils/programs/sha1sum
+charm.land/turtle/coreutils/programs/sha224sum
+charm.land/turtle/coreutils/programs/sha256sum
+charm.land/turtle/coreutils/programs/sha384sum
+charm.land/turtle/coreutils/programs/sha512sum
+charm.land/turtle/coreutils/programs/shasum
+charm.land/turtle/coreutils/programs/shuf
+charm.land/turtle/coreutils/programs/sleep
+charm.land/turtle/coreutils/programs/sort
+charm.land/turtle/coreutils/programs/split
+charm.land/turtle/coreutils/programs/stat
+charm.land/turtle/coreutils/programs/strings
+charm.land/turtle/coreutils/programs/sync
+charm.land/turtle/coreutils/programs/tac
+charm.land/turtle/coreutils/programs/tail
+charm.land/turtle/coreutils/programs/tar
+charm.land/turtle/coreutils/programs/tee
+charm.land/turtle/coreutils/programs/test
+charm.land/turtle/coreutils/programs/time
+charm.land/turtle/coreutils/programs/timeout
+charm.land/turtle/coreutils/programs/touch
+charm.land/turtle/coreutils/programs/tr
+charm.land/turtle/coreutils/programs/true
+charm.land/turtle/coreutils/programs/truncate
+charm.land/turtle/coreutils/programs/uname
+charm.land/turtle/coreutils/programs/uncompress
+charm.land/turtle/coreutils/programs/unexpand
+charm.land/turtle/coreutils/programs/uniq
+charm.land/turtle/coreutils/programs/unlink
+charm.land/turtle/coreutils/programs/unzip
+charm.land/turtle/coreutils/programs/uudecode
+charm.land/turtle/coreutils/programs/uuencode
+charm.land/turtle/coreutils/programs/wc
+charm.land/turtle/coreutils/programs/which
+charm.land/turtle/coreutils/programs/whoami
+charm.land/turtle/coreutils/programs/xargs
+charm.land/turtle/coreutils/programs/yes
+charm.land/turtle/coreutils/programs/zcat
+charm.land/turtle/coreutils/programs/zip
+# charm.land/turtle/fsx v0.1.0
+## explicit; go 1.26.8
+charm.land/turtle/fsx
+# charm.land/turtle/shcoreutils v0.2.2
+## explicit; go 1.26.8
+charm.land/turtle/shcoreutils
 # cloud.google.com/go v0.123.0
 ## explicit; go 1.24.0
 cloud.google.com/go/internal/optional
 cloud.google.com/go/internal/trace
 cloud.google.com/go/internal/version
-# cloud.google.com/go/auth v0.24.4
+# cloud.google.com/go/auth v0.24.5
 ## explicit; go 1.26.0
 cloud.google.com/go/auth
 cloud.google.com/go/auth/credentials
@@ -53,7 +197,7 @@ cloud.google.com/go/iam/apiv1/iampb
 cloud.google.com/go/monitoring/apiv3/v2
 cloud.google.com/go/monitoring/apiv3/v2/monitoringpb
 cloud.google.com/go/monitoring/internal
-# cloud.google.com/go/storage v1.70.0
+# cloud.google.com/go/storage v1.71.1
 ## explicit; go 1.26.0
 cloud.google.com/go/storage
 cloud.google.com/go/storage/experimental
@@ -66,10 +210,10 @@ cloud.google.com/go/storage/internal/apiv2/storagepb
 ## explicit; go 1.18
 github.com/BurntSushi/toml
 github.com/BurntSushi/toml/internal
-# github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.62.0
+# github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.63.0
 ## explicit; go 1.26.0
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric
-# github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.62.0
+# github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.63.0
 ## explicit; go 1.26.0
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping
 # github.com/Ladicle/tabwriter v1.0.0
@@ -87,15 +231,13 @@ github.com/alecthomas/chroma/v2/formatters/svg
 github.com/alecthomas/chroma/v2/lexers
 github.com/alecthomas/chroma/v2/quick
 github.com/alecthomas/chroma/v2/styles
-# github.com/alecthomas/repr v0.5.4
-## explicit; go 1.18
 # github.com/allan-simon/go-singleinstance v0.0.0-20210120080615-d0997106ab37
 ## explicit; go 1.15
 github.com/allan-simon/go-singleinstance
 # github.com/atotto/clipboard v0.1.4
 ## explicit
 github.com/atotto/clipboard
-# github.com/aws/aws-sdk-go-v2 v1.48.0
+# github.com/aws/aws-sdk-go-v2 v1.49.0
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/aws
 github.com/aws/aws-sdk-go-v2/aws/arn
@@ -121,15 +263,15 @@ github.com/aws/aws-sdk-go-v2/internal/strings
 github.com/aws/aws-sdk-go-v2/internal/sync/singleflight
 github.com/aws/aws-sdk-go-v2/internal/timeconv
 github.com/aws/aws-sdk-go-v2/internal/timeouts
-# github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27
+# github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream
 github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream/eventstreamapi
-# github.com/aws/aws-sdk-go-v2/config v1.33.18
+# github.com/aws/aws-sdk-go-v2/config v1.33.26
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/config
 github.com/aws/aws-sdk-go-v2/config/internal/ini
-# github.com/aws/aws-sdk-go-v2/credentials v1.21.0
+# github.com/aws/aws-sdk-go-v2/credentials v1.21.7
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/credentials
 github.com/aws/aws-sdk-go-v2/credentials/ec2rolecreds
@@ -139,67 +281,67 @@ github.com/aws/aws-sdk-go-v2/credentials/logincreds
 github.com/aws/aws-sdk-go-v2/credentials/processcreds
 github.com/aws/aws-sdk-go-v2/credentials/ssocreds
 github.com/aws/aws-sdk-go-v2/credentials/stscreds
-# github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9
+# github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.12
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds/internal/config
-# github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12
+# github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/internal/configsources
-# github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12
+# github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/internal/endpoints/v2
-# github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.12
+# github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/internal/v4a
 github.com/aws/aws-sdk-go-v2/internal/v4a/internal/crypto
 github.com/aws/aws-sdk-go-v2/internal/v4a/internal/v4
-# github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.25
+# github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding
-# github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.13
+# github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.16
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/internal/checksum
-# github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.12
+# github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url
-# github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.12
+# github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared/arn
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared/config
-# github.com/aws/aws-sdk-go-v2/service/s3 v1.114.10
+# github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/s3
 github.com/aws/aws-sdk-go-v2/service/s3/internal/arn
 github.com/aws/aws-sdk-go-v2/service/s3/internal/customizations
 github.com/aws/aws-sdk-go-v2/service/s3/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/s3/types
-# github.com/aws/aws-sdk-go-v2/service/signin v1.13.1
+# github.com/aws/aws-sdk-go-v2/service/signin v1.14.3
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/signin
 github.com/aws/aws-sdk-go-v2/service/signin/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/signin/schemas
 github.com/aws/aws-sdk-go-v2/service/signin/types
-# github.com/aws/aws-sdk-go-v2/service/sso v1.39.5
+# github.com/aws/aws-sdk-go-v2/service/sso v1.39.8
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/sso
 github.com/aws/aws-sdk-go-v2/service/sso/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/sso/schemas
 github.com/aws/aws-sdk-go-v2/service/sso/types
-# github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5
+# github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.8
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/ssooidc
 github.com/aws/aws-sdk-go-v2/service/ssooidc/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/ssooidc/schemas
 github.com/aws/aws-sdk-go-v2/service/ssooidc/types
-# github.com/aws/aws-sdk-go-v2/service/sts v1.52.0
+# github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
 ## explicit; go 1.24
 github.com/aws/aws-sdk-go-v2/service/sts
 github.com/aws/aws-sdk-go-v2/service/sts/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/sts/schemas
 github.com/aws/aws-sdk-go-v2/service/sts/types
-# github.com/aws/smithy-go v1.28.9
+# github.com/aws/smithy-go v1.28.13
 ## explicit; go 1.24
 github.com/aws/smithy-go
 github.com/aws/smithy-go/auth
@@ -244,6 +386,8 @@ github.com/aws/smithy-go/transport/http/protocol/internal/query
 github.com/aws/smithy-go/transport/http/protocol/internal/xml
 github.com/aws/smithy-go/transport/http/protocol/restjson1
 github.com/aws/smithy-go/waiter
+# github.com/aymanbagabas/go-udiff v0.4.2
+## explicit; go 1.24
 # github.com/bgentry/go-netrc v0.0.0-20140422174119-9fd32a8b3d3d
 ## explicit
 github.com/bgentry/go-netrc/netrc
@@ -256,16 +400,14 @@ github.com/chainguard-dev/git-urls
 # github.com/charmbracelet/colorprofile v0.4.3
 ## explicit; go 1.25.0
 github.com/charmbracelet/colorprofile
-# github.com/charmbracelet/ultraviolet v0.0.0-20261023060817-a45b7c86333f
+# github.com/charmbracelet/ultraviolet v0.0.0-20261204153200-39a299002c94
 ## explicit; go 1.26.0
 github.com/charmbracelet/ultraviolet
-# github.com/charmbracelet/x/ansi v0.11.9
+# github.com/charmbracelet/x/ansi v0.12.0
 ## explicit; go 1.24.2
 github.com/charmbracelet/x/ansi
 github.com/charmbracelet/x/ansi/kitty
 github.com/charmbracelet/x/ansi/parser
-# github.com/charmbracelet/x/exp/golden v0.1.0
-## explicit; go 1.24.0
 # github.com/charmbracelet/x/term v0.2.2
 ## explicit; go 1.24.0
 github.com/charmbracelet/x/term
@@ -294,7 +436,7 @@ github.com/cncf/xds/go/xds/type/v3
 # github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 ## explicit
 github.com/davecgh/go-spew/spew
-# github.com/dlclark/regexp2/v2 v2.13.0
+# github.com/dlclark/regexp2/v2 v2.14.0
 ## explicit; go 1.25
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
@@ -303,12 +445,11 @@ github.com/dlclark/regexp2/v2/syntax
 ## explicit; go 1.18
 github.com/dominikbraun/graph
 github.com/dominikbraun/graph/draw
-# github.com/dustin/go-humanize v1.1.0
-## explicit; go 1.21
-github.com/dustin/go-humanize
-# github.com/elliotchance/orderedmap/v3 v3.1.1
+# github.com/elliotchance/orderedmap/v3 v3.2.0
 ## explicit; go 1.23.0
 github.com/elliotchance/orderedmap/v3
+# github.com/envoyproxy/go-control-plane v0.15.0
+## explicit; go 1.26.0
 # github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419
 ## explicit; go 1.26.0
 github.com/envoyproxy/go-control-plane/envoy/admin/v3
@@ -385,8 +526,8 @@ github.com/go-logr/stdr
 # github.com/go-task/slim-sprig/v3 v3.0.0
 ## explicit; go 1.20
 github.com/go-task/slim-sprig/v3
-# github.com/go-task/task/v3 v3.54.0
-## explicit; go 1.26.4
+# github.com/go-task/task/v3 v3.55.0
+## explicit; go 1.26.8
 github.com/go-task/task/v3
 github.com/go-task/task/v3/args
 github.com/go-task/task/v3/cmd/task
@@ -401,7 +542,6 @@ github.com/go-task/task/v3/internal/filepathext
 github.com/go-task/task/v3/internal/fingerprint
 github.com/go-task/task/v3/internal/flags
 github.com/go-task/task/v3/internal/fsext
-github.com/go-task/task/v3/internal/fsnotifyext
 github.com/go-task/task/v3/internal/gitignore
 github.com/go-task/task/v3/internal/goext
 github.com/go-task/task/v3/internal/hash
@@ -450,15 +590,14 @@ github.com/google/s2a-go/stream
 # github.com/google/uuid v1.6.0
 ## explicit
 github.com/google/uuid
-# github.com/googleapis/enterprise-certificate-proxy v0.3.25
+# github.com/googleapis/enterprise-certificate-proxy v0.3.26
 ## explicit; go 1.25.0
 github.com/googleapis/enterprise-certificate-proxy/client
 github.com/googleapis/enterprise-certificate-proxy/client/util
-# github.com/googleapis/gax-go/v2 v2.27.0
+# github.com/googleapis/gax-go/v2 v2.27.1
 ## explicit; go 1.26.0
 github.com/googleapis/gax-go/v2
 github.com/googleapis/gax-go/v2/apierror
-github.com/googleapis/gax-go/v2/apierror/internal/proto
 github.com/googleapis/gax-go/v2/callctx
 github.com/googleapis/gax-go/v2/internal
 github.com/googleapis/gax-go/v2/internallog
@@ -478,16 +617,18 @@ github.com/hashicorp/go-getter/helper/url
 # github.com/hashicorp/go-version v1.9.0
 ## explicit
 github.com/hashicorp/go-version
+# github.com/helshabini/fsbroker v1.0.6
+## explicit; go 1.24.2
+github.com/helshabini/fsbroker
 # github.com/joho/godotenv v1.5.1
 ## explicit; go 1.12
 github.com/joho/godotenv
 # github.com/jstarks/npiperelay v0.1.0
 ## explicit; go 1.13
 github.com/jstarks/npiperelay
-# github.com/klauspost/compress v1.20.4
+# github.com/klauspost/compress v1.20.5
 ## explicit; go 1.25
 github.com/klauspost/compress
-github.com/klauspost/compress/flate
 github.com/klauspost/compress/fse
 github.com/klauspost/compress/huff0
 github.com/klauspost/compress/internal/cpuinfo
@@ -500,9 +641,6 @@ github.com/klauspost/compress/zstd/internal/xxhash
 ## explicit; go 1.24.0
 github.com/klauspost/cpuid/v2
 github.com/klauspost/cpuid/v2/topology
-# github.com/klauspost/pgzip v1.3.0
-## explicit; go 1.25
-github.com/klauspost/pgzip
 # github.com/lucasb-eyer/go-colorful v1.4.1
 ## explicit; go 1.12
 github.com/lucasb-eyer/go-colorful
@@ -524,13 +662,6 @@ github.com/mitchellh/hashstructure/v2
 # github.com/muesli/cancelreader v0.2.2
 ## explicit; go 1.17
 github.com/muesli/cancelreader
-# github.com/pierrec/lz4/v4 v4.1.33
-## explicit; go 1.22
-github.com/pierrec/lz4/v4
-github.com/pierrec/lz4/v4/internal/lz4block
-github.com/pierrec/lz4/v4/internal/lz4errors
-github.com/pierrec/lz4/v4/internal/lz4stream
-github.com/pierrec/lz4/v4/internal/xxh32
 # github.com/planetscale/vtprotobuf v0.6.1-0.20250313105119-ba97887b0a25
 ## explicit; go 1.21
 github.com/planetscale/vtprotobuf/protohelpers
@@ -540,14 +671,12 @@ github.com/planetscale/vtprotobuf/types/known/emptypb
 github.com/planetscale/vtprotobuf/types/known/structpb
 github.com/planetscale/vtprotobuf/types/known/timestamppb
 github.com/planetscale/vtprotobuf/types/known/wrapperspb
-# github.com/puzpuzpuz/xsync/v4 v4.5.0
+# github.com/puzpuzpuz/xsync/v4 v4.5.1
 ## explicit; go 1.24
 github.com/puzpuzpuz/xsync/v4
-# github.com/rivo/uniseg v0.4.7
-## explicit; go 1.18
+# github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06
+## explicit; go 1.23
 github.com/rivo/uniseg
-# github.com/rogpeppe/go-internal v1.16.0
-## explicit; go 1.25
 # github.com/sajari/fuzzy v1.0.0
 ## explicit
 github.com/sajari/fuzzy
@@ -557,8 +686,8 @@ github.com/skratchdot/open-golang/open
 # github.com/spf13/pflag v1.1.0
 ## explicit; go 1.12
 github.com/spf13/pflag
-# github.com/spiffe/go-spiffe/v2 v2.9.0
-## explicit; go 1.24.0
+# github.com/spiffe/go-spiffe/v2 v2.10.0
+## explicit; go 1.26.0
 github.com/spiffe/go-spiffe/v2/bundle/jwtbundle
 github.com/spiffe/go-spiffe/v2/bundle/spiffebundle
 github.com/spiffe/go-spiffe/v2/bundle/x509bundle
@@ -578,33 +707,7 @@ github.com/stretchr/testify/assert/yaml
 github.com/stretchr/testify/internal/difflib
 github.com/stretchr/testify/internal/spew
 github.com/stretchr/testify/mock
-# github.com/u-root/u-root v0.16.0
-## explicit; go 1.24.0
-github.com/u-root/u-root/pkg/core
-github.com/u-root/u-root/pkg/core/base64
-github.com/u-root/u-root/pkg/core/cat
-github.com/u-root/u-root/pkg/core/chmod
-github.com/u-root/u-root/pkg/core/cp
-github.com/u-root/u-root/pkg/core/find
-github.com/u-root/u-root/pkg/core/gzip
-github.com/u-root/u-root/pkg/core/ls
-github.com/u-root/u-root/pkg/core/mkdir
-github.com/u-root/u-root/pkg/core/mktemp
-github.com/u-root/u-root/pkg/core/mv
-github.com/u-root/u-root/pkg/core/rm
-github.com/u-root/u-root/pkg/core/shasum
-github.com/u-root/u-root/pkg/core/tar
-github.com/u-root/u-root/pkg/core/touch
-github.com/u-root/u-root/pkg/core/xargs
-github.com/u-root/u-root/pkg/gzip
-github.com/u-root/u-root/pkg/ls
-github.com/u-root/u-root/pkg/tarutil
-github.com/u-root/u-root/pkg/upath
-github.com/u-root/u-root/pkg/uroot/unixflag
-# github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701
-## explicit; go 1.21
-github.com/u-root/uio/uio
-# github.com/ulikunitz/xz v0.5.17
+# github.com/ulikunitz/xz v0.5.18
 ## explicit; go 1.20
 github.com/ulikunitz/xz
 github.com/ulikunitz/xz/internal/hash
@@ -618,8 +721,8 @@ github.com/xo/terminfo
 # github.com/zeebo/xxh3 v1.1.0
 ## explicit; go 1.22
 github.com/zeebo/xxh3
-# go.opentelemetry.io/auto/sdk v1.2.1
-## explicit; go 1.24.0
+# go.opentelemetry.io/auto/sdk v1.2.2
+## explicit; go 1.25.0
 go.opentelemetry.io/auto/sdk
 go.opentelemetry.io/auto/sdk/internal/telemetry
 # go.opentelemetry.io/contrib/detectors/gcp v1.47.0
@@ -635,7 +738,7 @@ go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc/inte
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/internal/request
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/internal/semconv
-# go.opentelemetry.io/otel v1.47.0
+# go.opentelemetry.io/otel v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel
 go.opentelemetry.io/otel/attribute
@@ -653,27 +756,28 @@ go.opentelemetry.io/otel/semconv/v1.37.0
 go.opentelemetry.io/otel/semconv/v1.37.0/rpcconv
 go.opentelemetry.io/otel/semconv/v1.43.0
 go.opentelemetry.io/otel/semconv/v1.43.0/httpconv
-go.opentelemetry.io/otel/semconv/v1.43.0/otelconv
 go.opentelemetry.io/otel/semconv/v1.43.0/rpcconv
-# go.opentelemetry.io/otel/exporters/stdout/stdoutmetric v1.47.0
+go.opentelemetry.io/otel/semconv/v1.45.0
+go.opentelemetry.io/otel/semconv/v1.45.0/otelconv
+# go.opentelemetry.io/otel/exporters/stdout/stdoutmetric v1.48.0
 ## explicit; go 1.26.0
-# go.opentelemetry.io/otel/log v1.47.0
+# go.opentelemetry.io/otel/log v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel/log
 go.opentelemetry.io/otel/log/embedded
-# go.opentelemetry.io/otel/metric v1.47.0
+# go.opentelemetry.io/otel/metric v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel/metric
 go.opentelemetry.io/otel/metric/embedded
 go.opentelemetry.io/otel/metric/noop
-# go.opentelemetry.io/otel/sdk v1.47.0
+# go.opentelemetry.io/otel/sdk v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel/sdk
 go.opentelemetry.io/otel/sdk/instrumentation
 go.opentelemetry.io/otel/sdk/internal/attrnorm
 go.opentelemetry.io/otel/sdk/internal/x
 go.opentelemetry.io/otel/sdk/resource
-# go.opentelemetry.io/otel/sdk/metric v1.47.0
+# go.opentelemetry.io/otel/sdk/metric v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel/sdk/metric
 go.opentelemetry.io/otel/sdk/metric/exemplar
@@ -684,7 +788,7 @@ go.opentelemetry.io/otel/sdk/metric/internal/finish
 go.opentelemetry.io/otel/sdk/metric/internal/observ
 go.opentelemetry.io/otel/sdk/metric/internal/reservoir
 go.opentelemetry.io/otel/sdk/metric/metricdata
-# go.opentelemetry.io/otel/trace v1.47.0
+# go.opentelemetry.io/otel/trace v1.48.0
 ## explicit; go 1.26.0
 go.opentelemetry.io/otel/trace
 go.opentelemetry.io/otel/trace/embedded
@@ -693,7 +797,18 @@ go.opentelemetry.io/otel/trace/noop
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
 go.yaml.in/yaml/v3
-# golang.org/x/crypto v0.59.0
+# go.yaml.in/yaml/v4 v4.0.0
+## explicit; go 1.18
+go.yaml.in/yaml/v4
+go.yaml.in/yaml/v4/internal/libyaml
+go.yaml.in/yaml/v4/internal/plugin
+go.yaml.in/yaml/v4/internal/plugin/mergekey
+go.yaml.in/yaml/v4/plugin/aliasdata
+go.yaml.in/yaml/v4/plugin/errorformat/v3
+go.yaml.in/yaml/v4/plugin/errorformat/v4
+go.yaml.in/yaml/v4/plugin/loaderlimits
+go.yaml.in/yaml/v4/plugin/mergekey
+# golang.org/x/crypto v0.60.0
 ## explicit; go 1.26.0
 golang.org/x/crypto/chacha20
 golang.org/x/crypto/chacha20poly1305
@@ -702,13 +817,13 @@ golang.org/x/crypto/cryptobyte/asn1
 golang.org/x/crypto/hkdf
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
-# golang.org/x/exp/typeparams v0.0.0-20261113113407-e3970619a1a4
+# golang.org/x/exp/typeparams v0.0.0-20261204235906-32bfc6760be1
 ## explicit; go 1.26.0
 golang.org/x/exp/typeparams
 # golang.org/x/mod v0.43.0
 ## explicit; go 1.26.0
 golang.org/x/mod/semver
-# golang.org/x/net v0.62.0
+# golang.org/x/net v0.63.0
 ## explicit; go 1.26.0
 golang.org/x/net/http/httpguts
 golang.org/x/net/http2
@@ -754,7 +869,7 @@ golang.org/x/text/unicode/norm
 # golang.org/x/time v0.16.0
 ## explicit; go 1.26.0
 golang.org/x/time/rate
-# golang.org/x/tools v0.52.1-0.20261106145633-d407941a339a
+# golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490
 ## explicit; go 1.26.0
 golang.org/x/tools/go/analysis
 golang.org/x/tools/go/analysis/passes/ctrlflow
@@ -772,7 +887,7 @@ golang.org/x/tools/internal/event
 golang.org/x/tools/internal/event/core
 golang.org/x/tools/internal/event/keys
 golang.org/x/tools/internal/event/label
-golang.org/x/tools/internal/gcimporter
+golang.org/x/tools/internal/exportdata
 golang.org/x/tools/internal/gocommand
 golang.org/x/tools/internal/moreiters
 golang.org/x/tools/internal/moremaps
@@ -782,7 +897,7 @@ golang.org/x/tools/internal/stdlib
 golang.org/x/tools/internal/typeparams
 golang.org/x/tools/internal/typesinternal
 golang.org/x/tools/internal/versions
-# google.golang.org/api v0.315.0
+# google.golang.org/api v0.317.0
 ## explicit; go 1.26.0
 google.golang.org/api/googleapi
 google.golang.org/api/googleapi/transport
@@ -800,13 +915,13 @@ google.golang.org/api/storage/v1
 google.golang.org/api/transport
 google.golang.org/api/transport/grpc
 google.golang.org/api/transport/http
-# google.golang.org/genproto v0.0.0-20261110000943-09e21b237f2c
+# google.golang.org/genproto v0.0.0-20261202194610-22e8acf14972
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/type/calendarperiod
 google.golang.org/genproto/googleapis/type/date
 google.golang.org/genproto/googleapis/type/expr
 google.golang.org/genproto/googleapis/type/timeofday
-# google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c
+# google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/api
 google.golang.org/genproto/googleapis/api/annotations
@@ -815,7 +930,7 @@ google.golang.org/genproto/googleapis/api/expr/v1alpha1
 google.golang.org/genproto/googleapis/api/label
 google.golang.org/genproto/googleapis/api/metric
 google.golang.org/genproto/googleapis/api/monitoredres
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/code
 google.golang.org/genproto/googleapis/rpc/errdetails
@@ -1240,15 +1355,13 @@ honnef.co/go/tools/stylecheck/st1021
 honnef.co/go/tools/stylecheck/st1022
 honnef.co/go/tools/stylecheck/st1023
 honnef.co/go/tools/unused
-# mvdan.cc/sh/v3 v3.14.1
+# mvdan.cc/sh/v3 v3.15.0
 ## explicit; go 1.26.0
 mvdan.cc/sh/v3/expand
 mvdan.cc/sh/v3/fileutil
 mvdan.cc/sh/v3/internal
+mvdan.cc/sh/v3/internal/arithm
 mvdan.cc/sh/v3/interp
 mvdan.cc/sh/v3/pattern
 mvdan.cc/sh/v3/shell
 mvdan.cc/sh/v3/syntax
-# mvdan.cc/sh/x v0.0.0-20261113091515-cf36c2be121d
-## explicit; go 1.26.0
-mvdan.cc/sh/x/coreutils
