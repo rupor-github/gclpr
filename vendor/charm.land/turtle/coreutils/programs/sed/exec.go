@@ -160,7 +160,7 @@ func (s *source) fetch() (string, bool, error) {
 		switch err {
 		case nil:
 			s.readName = s.name
-			return string(line[:len(line)-1]), true, nil
+			return textutil.TrimEOLCR(string(line[:len(line)-1]), s.sep), true, nil
 		case io.EOF:
 			if len(line) > 0 {
 				s.readName = s.name
@@ -954,7 +954,7 @@ func (r *runner) writeReader(name string) error {
 		if err != nil {
 			return nil // an unreadable stream is treated as an empty one
 		}
-		return r.write(string(content))
+		return r.write(textutil.TrimCRLF(string(content)))
 	}
 	if r.p.FS == nil {
 		return nil
@@ -968,7 +968,7 @@ func (r *runner) writeReader(name string) error {
 	if err != nil {
 		return nil // an unreadable file is treated as an empty one
 	}
-	return r.write(string(content))
+	return r.write(textutil.TrimCRLF(string(content)))
 }
 
 // nextFileLine reads the next line of the file of an R command, keeping the
@@ -990,6 +990,9 @@ func (r *runner) nextFileLine(c *command) (string, bool) {
 	if line == "" {
 		state.done = true // at the end of the file, or reading it failed
 		return "", false
+	}
+	if text, ok := strings.CutSuffix(line, "\n"); ok {
+		return textutil.TrimEOLCR(text, '\n') + "\n", true
 	}
 	return line, true
 }

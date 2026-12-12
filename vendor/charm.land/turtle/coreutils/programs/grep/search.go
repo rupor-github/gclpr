@@ -73,6 +73,7 @@ func (p *Prog) searchFile(ctx context.Context, m *matcher, in searchInput, opts 
 			data := line
 			if data[len(data)-1] == term {
 				data = data[:len(data)-1]
+				data = textutil.TrimEOLCR(data, term)
 			}
 			s.lineNum++
 			s.line(data, s.lineNum, offset)

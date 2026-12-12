@@ -22,6 +22,7 @@ import (
 	"charm.land/turtle/coreutils/internal/input"
 	"charm.land/turtle/coreutils/internal/patherr"
 	"charm.land/turtle/coreutils/internal/stdopts"
+	"charm.land/turtle/coreutils/internal/textutil"
 )
 
 // errMissingScript reports that no script of editing commands was given,
@@ -315,7 +316,8 @@ func (p *Prog) readScript(ctx context.Context, name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return string(data), nil
+	// A carriage return before the newline is part of the line ending.
+	return textutil.TrimCRLF(string(data)), nil
 }
 
 var _ coreutils.Program = (*Prog)(nil)

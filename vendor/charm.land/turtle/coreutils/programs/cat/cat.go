@@ -63,6 +63,11 @@ func (p *Prog) Run(ctx context.Context, args ...string) error {
 			ok = false
 			continue
 		}
+		if p.isOutputFile(in) {
+			stdopts.Errorf(p.Runtime, "cat", "%s: input file is output file", in.Label())
+			ok = false
+			continue
+		}
 		if err := p.cat(ctx, in, pr); err != nil {
 			var writeErr *writeError
 			switch {

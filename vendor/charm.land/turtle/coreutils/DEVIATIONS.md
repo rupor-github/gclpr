@@ -1,5 +1,12 @@
 # Deviations
 
+### cat
+
+* Refuses to copy a file onto itself whenever the input's read position is
+  behind the output's end, where GNU also allows the copy when the output
+  doesn't append and its write position hasn't passed the read position, as
+  in `cat f 1<> f`.
+
 ### chgrp
 
 * Reports the changed and retained groups by their numeric identifiers in
@@ -168,6 +175,11 @@
 * The colors of `--color` follow the `GREP_COLORS` capabilities of the
   manual, closing every span with a reset and a clear to the end of line,
   which the `ne` capability omits.
+* On Windows, a carriage return before the newline is taken as part of the
+  line ending, as the MSYS2 port of the GNU grep does, so it is dropped from
+  the matched line and its output while the byte offsets of `-b` still count
+  it. The patterns a pattern file reads drop it the same way, and the
+  records the null bytes of `-z` end keep it.
 
 ### id
 
@@ -333,6 +345,12 @@
   directory its target is in, where GNU sed keeps to targets beside the
   link; a dangling link is reported as an input file that can't be read
   rather than edited as an empty file.
+* On Windows, a carriage return before the newline is taken as part of the
+  line ending, as the MSYS2 port of the GNU sed does, so it is dropped from
+  the pattern space and its output, from the files the `r` and `R` commands
+  read and from the script of `-f`. The records the null separator of `-z`
+  ends keep it, and so does the last record of a file which ends without
+  its separator.
 * `N` on the last line ends the cycle printing the pattern space, as GNU
   sed does, where POSIX quits without printing it: `--posix` keeps the
   POSIX behavior.

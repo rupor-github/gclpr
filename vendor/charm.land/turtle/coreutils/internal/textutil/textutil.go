@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"runtime"
 	"unicode/utf8"
 )
 
@@ -18,6 +19,39 @@ func Delim(zero bool) byte {
 		return 0
 	}
 	return '\n'
+}
+
+// TrimEOLCR strips the carriage returns ending a line on Windows, where
+// the MSYS2 ports of the GNU utilities take them as part of the line
+// ending: the whole run ending a line goes, as their own line reads do. A
+// record the null separator ends keeps them, and so does the last record
+// of a file which ends without its separator.
+func TrimEOLCR[T ~string | ~[]byte](line T, sep byte) T {
+	if sep != '\n' || runtime.GOOS != "windows" {
+		return line
+	}
+	n := len(line)
+	for n > 0 && line[n-1] == '\r' {
+		n--
+	}
+	return line[:n]
+}
+
+// TrimCRLF converts the CR LF line endings of a whole text, as the file
+// reads of those ports do: only the carriage return right before each
+// newline goes, leaving the rest of a run ending a line to TrimEOLCR.
+func TrimCRLF[T ~string | ~[]byte](text T) T {
+	if runtime.GOOS != "windows" {
+		return text
+	}
+	var out []byte
+	for i := 0; i < len(text); i++ {
+		if text[i] == '\r' && i+1 < len(text) && text[i+1] == '\n' {
+			continue
+		}
+		out = append(out, text[i])
+	}
+	return T(out)
 }
 
 // FoldCase lowercases the ASCII letters of s, leaving every other byte as

@@ -12,6 +12,7 @@ import (
 	"charm.land/turtle/coreutils/internal/input"
 	"charm.land/turtle/coreutils/internal/patherr"
 	"charm.land/turtle/coreutils/internal/stdopts"
+	"charm.land/turtle/coreutils/internal/textutil"
 	"charm.land/turtle/coreutils/internal/walk"
 )
 
@@ -186,7 +187,7 @@ func (p *Prog) readPatternFile(ctx context.Context, name string) ([]byte, error)
 		stdopts.Errorf(p.Runtime, "grep", "%s: %v", name, patherr.Unwrap(closeErr))
 		return nil, &coreutils.ExitError{Code: 2}
 	}
-	return data, nil
+	return textutil.TrimCRLF(data), nil
 }
 
 // splitPatterns splits a pattern list into its patterns, which are separated
